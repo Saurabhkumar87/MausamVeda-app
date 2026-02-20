@@ -98,41 +98,6 @@ class WeatherViewmodel extends ChangeNotifier {
     notifyListeners();
   }
 
-
-
-  // City loader
-  // Future<void> _loadCityWeather() async {
-  //   final hasInternet = await _hasInternet();
-  //   if (!hasInternet) {
-  //     error = "no_internet";
-  //     notifyListeners();
-  //     return;
-  //   }
-  //
-  //   try {
-  //     loading = true;
-  //     error = "";
-  //     notifyListeners();
-  //
-  //     weather = await WeatherServices.fetchWeather(currentCity);
-  //     forecast = await WeatherServices.fetchForecast(currentCity);
-  //     // 🔥 AQI CALL (THIS WAS MISSING)
-  //     airQuality = await WeatherServices.fetchAirQuality(
-  //       weather!.lat,
-  //       weather!.lon,
-  //     );
-  //     print("AQI => ${airQuality?.aqi}");
-  //
-  //   } catch (e) {
-  //     error = "city_not_found";
-  //     weather = null;
-  //     forecast = [];
-  //     airQuality = null;
-  //   }
-  //
-  //   loading = false;
-  //   notifyListeners();
-  // }
   Map<String, double> getTodayMinMax() {
     if (forecast.isEmpty) {
       return {"min": 0, "max": 0};

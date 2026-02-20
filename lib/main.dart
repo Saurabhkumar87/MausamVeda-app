@@ -6,9 +6,9 @@ import 'package:provider/provider.dart';
 import 'app_entry.dart';
 import 'views/weather_views.dart';
 
-void main() {
+void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize();
+  await MobileAds.instance.initialize();
   runApp(const MyApp());
 }
 
@@ -22,7 +22,7 @@ class MyApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (_) => WeatherViewmodel(),
         ),
-        ChangeNotifierProvider(create: (_) => FavouriteViewModel()), // ⭐
+        ChangeNotifierProvider(create: (_) => FavouriteViewModel()),
       ],
       child: const MaterialApp(
         debugShowCheckedModeBanner: false,

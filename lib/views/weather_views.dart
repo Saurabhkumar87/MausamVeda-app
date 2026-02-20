@@ -6,6 +6,7 @@ import 'package:mausamveda/utils/search_location_screen.dart';
 import 'package:mausamveda/view_model/favourite_view_model.dart';
 import 'package:mausamveda/views/favourite_weather_screen.dart';
 import 'package:mausamveda/views/hourly_forecast_list.dart';
+import 'package:mausamveda/views/weather_details_screen.dart';
 import 'package:provider/provider.dart';
 import '../services/in_app_update_service.dart';
 import '../view_model/weather_viewmodel.dart';
@@ -18,6 +19,9 @@ class WeatherScreen extends StatefulWidget {
 }
 
 class _WeatherScreenState extends State<WeatherScreen> {
+  final GlobalKey<AnimatedListState> _favListKey =
+  GlobalKey<AnimatedListState>();
+
   List<String> stateSuggestions = [];
   List<String> getStateSuggestions(String query) {
     if (query.isEmpty) return [];
@@ -54,18 +58,18 @@ class _WeatherScreenState extends State<WeatherScreen> {
     )..load();
 
     // 🔥 Inline Banner
-    inlineBanner = BannerAd(
-      size: AdSize.banner,
-      adUnitId: AdHelper.bannerAdUnitId,
-      request: const AdRequest(),
-      listener: BannerAdListener(
-        onAdLoaded: (_) => setState(() => inlineLoaded = true),
-        onAdFailedToLoad: (ad, error) {
-          print("❌ Inline Ad failed: $error");
-          ad.dispose();
-        },
-      ),
-    )..load();
+    // inlineBanner = BannerAd(
+    //   size: AdSize.banner,
+    //   adUnitId: AdHelper.bannerAdUnitId,
+    //   request: const AdRequest(),
+    //   listener: BannerAdListener(
+    //     onAdLoaded: (_) => setState(() => inlineLoaded = true),
+    //     onAdFailedToLoad: (ad, error) {
+    //       print("❌ Inline Ad failed: $error");
+    //       ad.dispose();
+    //     },
+    //   ),
+    // )..load();
   }
   @override
   void dispose() {
@@ -178,11 +182,20 @@ class _WeatherScreenState extends State<WeatherScreen> {
                     );
 
                     if (result != null && result is String) {
-                     // context.read<WeatherViewmodel>().searchCity(result);
-                      _cityController.clear();
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (_) => ChangeNotifierProvider(
+                            create: (_) => WeatherViewmodel(), // 🔥 NEW VM
+                            child: LocationDetailScreen(
+                              locationName: result,
+                            ),
+                          ),
+                        ),
+                      );
                     }
-
                   },
+
                   child: AbsorbPointer(
                     child: TextField(
                       controller: _cityController,
@@ -211,73 +224,87 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   itemCount: favVM.favourites.length,
                   itemBuilder: (context, index) {
                     final fav = favVM.favourites[index];
-                    return Stack(
-                      children: [
-                        GestureDetector(
-                          onTap: () {
-                            Navigator.push(
-                              context,
-                              MaterialPageRoute(
-                                builder: (_) => ChangeNotifierProvider(
-                                  create: (_) => WeatherViewmodel(), // 🔥 NEW INSTANCE
-                                  child: FavouriteWeatherDetailScreen(
-                                    cityName: fav.name,
-                                  ),
-                                ),
-                              ),
-                            );
-
-                          },
-
-                          child: Container(
-                            width: 160,
-                            margin: const EdgeInsets.all(8),
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(20),
-                            ),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                const Icon(Icons.location_on, color: Colors.white),
-                                const SizedBox(height: 8),
-                                Text(
-                                  fav.name,
-                                  style: const TextStyle(
-                                    color: Colors.white,
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                const Spacer(),
-                                const Text(
-                                  "Tap to view",
-                                  style: TextStyle(color: Colors.white60),
-                                ),
-                              ],
-                            ),
+                    return AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 300),
+                      transitionBuilder: (child, animation) {
+                        return FadeTransition(
+                          opacity: animation,
+                          child: ScaleTransition(
+                            scale: animation,
+                            child: child,
                           ),
-                        ),
-
-                        // ❌ REMOVE ICON
-                        Positioned(
-                          top: 6,
-                          right: 5,
-                          child: GestureDetector(
+                        );
+                      },
+                      child: Stack(
+                        key: ValueKey(fav.name),
+                        children: [
+                          GestureDetector(
                             onTap: () {
-                              context
-                                  .read<FavouriteViewModel>()
-                                  .removeFavourite(fav.name);
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (_) => ChangeNotifierProvider(
+                                    create: (_) => WeatherViewmodel(), // 🔥 NEW INSTANCE
+                                    child: FavouriteWeatherDetailScreen(
+                                      cityName: fav.name,
+                                    ),
+                                  ),
+                                ),
+                              );
+
                             },
-                            child: const Icon(
-                              Icons.close,
-                              color: Colors.white70,
-                              size: 18,
+                            child: Container(
+                              width: 160,
+                              margin: const EdgeInsets.all(8),
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white.withOpacity(0.12),
+                                borderRadius: BorderRadius.circular(20),
+                              ),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(Icons.location_on, color: Colors.white),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    fav.name,
+                                    maxLines: 1,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: const TextStyle(
+                                      color: Colors.white,
+                                      fontSize: 16,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  const Spacer(),
+                                  const Text(
+                                    "Tap to view",
+                                    style: TextStyle(color: Colors.white60),
+                                  ),
+                                ],
+                              ),
                             ),
                           ),
-                        ),
-                      ],
+
+                          // ❌ REMOVE ICON
+                          Positioned(
+                            top:12,
+                            right:12 ,
+                            child: GestureDetector(
+                              onTap: () {
+                                context
+                                    .read<FavouriteViewModel>()
+                                    .removeFavourite(fav.name);
+                              },
+                              child: const Icon(
+                                Icons.close,
+                                color: Colors.white70,
+                                size: 18,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
                     );
 
 
@@ -353,43 +380,47 @@ class _WeatherScreenState extends State<WeatherScreen> {
                   child: SingleChildScrollView(
                     child: Column(
                       children: [
-                        // City and Date Row (Top Left - WhatsApp screenshot के अनुसार)
+                       // CITY + DATE
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+                          padding: const EdgeInsets.all(16),
                           child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
                             children: [
-                              Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  Row(
-                                    children: [
-                                      const Icon(Icons.location_on, color: Colors.white, size: 22),
-                                      const SizedBox(width: 6),
-                                      Text(
-                                        vm.weather!.city,
-                                        style: const TextStyle(
-                                          fontSize: 24,
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                      ),
-                                    ],
-                                  ),
-                                  const SizedBox(height: 4),
-                                  Text(
-                                    _getFormattedDate(),
-                                    style: TextStyle(
-                                      fontSize: 18,
-                                      color: Colors.white.withOpacity(0.9),
-                                    ),
-                                  ),
-                                ],
+                              const Icon(
+                                Icons.location_on,
+                                color: Colors.white,
+                                size: 25,
                               ),
-                              const SizedBox(),
+                              const SizedBox(width: 8),
+
+                              // 🔥 CITY (takes remaining space but limited to 1 line)
+                              Expanded(
+                                child: Text(
+                                  vm.weather!.city,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Colors.white,
+                                    fontSize: 25,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ),
+
+                              const SizedBox(width: 8),
+
+                              // 🔥 DATE (fixed position)
+                              Text(
+                                _getFormattedDate(),
+                                textAlign: TextAlign.right,
+                                style: TextStyle(
+                                  color: Colors.white.withOpacity(0.8),
+                                  fontSize: 20,
+                                ),
+                              ),
                             ],
                           ),
                         ),
+
                         // Weather Icon Center - WhatsApp screenshot के अनुसार
                         Container(
                           padding: const EdgeInsets.symmetric(vertical: 1),

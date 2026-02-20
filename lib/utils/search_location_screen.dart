@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:mausamveda/utils/indian_statesandcities.dart';
+import 'package:mausamveda/view_model/weather_viewmodel.dart';
 import 'package:mausamveda/views/weather_details_screen.dart';
+import 'package:provider/provider.dart';
 
 class SearchLocationScreen extends StatefulWidget {
   const SearchLocationScreen({super.key});
@@ -25,10 +27,45 @@ class _SearchLocationScreenState extends State<SearchLocationScreen> {
     return Scaffold(
       backgroundColor: const Color(0xFF0A0E21),
       appBar: AppBar(
-        backgroundColor: const Color(0xFF0A0E21),
+        automaticallyImplyLeading: true,
+        backgroundColor: Colors.black.withOpacity(0.25),
         elevation: 0,
-        title: const Text("Search location"),
+        centerTitle: true,
+
+        title: const Text(
+          "Search Location",
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 18,
+            fontWeight: FontWeight.w600,
+          ),
+        ),
+
+        leading: IconButton(
+          icon: const Icon(
+            Icons.arrow_back_ios_new,
+            color: Colors.white,
+          ),
+          onPressed: () => Navigator.pop(context),
+        ),
+
+        // 🔥 Bottom separator (AppBar & Body difference)
+        bottom: PreferredSize(
+          preferredSize: const Size.fromHeight(1),
+          child: Container(
+            height: 1,
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                colors: [
+                  Colors.white.withOpacity(0.15),
+                  Colors.transparent,
+                ],
+              ),
+            ),
+          ),
+        ),
       ),
+
       body: Column(
         children: [
 
@@ -46,18 +83,13 @@ class _SearchLocationScreenState extends State<SearchLocationScreen> {
                 suffixIcon: IconButton(
                   icon: const Icon(Icons.arrow_forward, color: Colors.white),
                   onPressed: () {
-                    if (_controller.text.trim().isNotEmpty) {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => LocationDetailScreen(
-                            locationName: _controller.text.trim(),
-                          ),
-                        ),
-                      );
+                    final city = _controller.text.trim();
+                    if (city.isNotEmpty) {
+                      Navigator.pop(context, city); // 🔥 ONLY RETURN CITY
                     }
                   },
                 ),
+
 
 
                 border: OutlineInputBorder(
@@ -103,9 +135,15 @@ class _SearchLocationScreenState extends State<SearchLocationScreen> {
                     Navigator.push(
                       context,
                       MaterialPageRoute(
-                        builder: (_) => LocationDetailScreen(locationName: item),
+                        builder: (_) => ChangeNotifierProvider(
+                          create: (_) => WeatherViewmodel(), // 🔥 ISOLATED VM
+                          child: LocationDetailScreen(
+                            locationName: item,
+                          ),
+                        ),
                       ),
                     );
+
                   },
 
                 );
